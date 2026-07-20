@@ -16,6 +16,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   final correoController = TextEditingController();
   final claveController = TextEditingController();
+  final confirmarClaveController = TextEditingController();
 
   Future<void> iniciarSesion() async {
     if (!formKey.currentState!.validate()) {
@@ -36,7 +37,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
     provider.cambiarCargando(false);
 
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     Navigator.pushReplacement(
       context,
@@ -50,6 +53,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     correoController.dispose();
     claveController.dispose();
+    confirmarClaveController.dispose();
+
     super.dispose();
   }
 
@@ -58,72 +63,169 @@ class _LoginScreenState extends State<LoginScreen> {
     final provider = context.watch<LoginProvider>();
 
     return Scaffold(
+      backgroundColor: Colors.indigo.shade50,
       appBar: AppBar(
         title: const Text('Iniciar sesión'),
+        backgroundColor: Colors.indigo,
+        foregroundColor: Colors.white,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Form(
-          key: formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: correoController,
-                decoration: const InputDecoration(
-                  labelText: 'Correo',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Ingresa tu correo';
-                  }
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: SizedBox(
+            width: 420,
+            child: Card(
+              elevation: 8,
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircleAvatar(
+                        radius: 42,
+                        backgroundColor: Colors.indigo,
+                        child: Icon(
+                          Icons.lock,
+                          size: 45,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
 
-                  if (!value.contains('@')) {
-                    return 'Correo inválido';
-                  }
+                      const Text(
+                        'Bienvenido',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
 
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: claveController,
-                obscureText: !provider.verClave,
-                decoration: InputDecoration(
-                  labelText: 'Contraseña',
-                  border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      context
-                          .read<LoginProvider>()
-                          .cambiarVisibilidadClave();
-                    },
-                    icon: Icon(
-                      provider.verClave
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                    ),
+                      const Text(
+                        'Ingresa tus datos para continuar',
+                        style: TextStyle(
+                          color: Colors.grey,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+
+                      TextFormField(
+                        controller: correoController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          labelText: 'Correo',
+                          prefixIcon: Icon(Icons.email),
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Ingresa tu correo';
+                          }
+
+                          if (!value.contains('@')) {
+                            return 'Correo inválido';
+                          }
+
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+
+                      TextFormField(
+                        controller: claveController,
+                        obscureText: !provider.verClave,
+                        decoration: InputDecoration(
+                          labelText: 'Contraseña',
+                          prefixIcon: const Icon(Icons.lock),
+                          border: const OutlineInputBorder(),
+                          suffixIcon: IconButton(
+                            onPressed: () {
+                              context
+                                  .read<LoginProvider>()
+                                  .cambiarVisibilidadClave();
+                            },
+                            icon: Icon(
+                              provider.verClave
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                            ),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Ingresa una contraseña';
+                          }
+
+                          if (value.length < 6) {
+                            return 'Debe tener al menos 6 caracteres';
+                          }
+
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+
+                      TextFormField(
+                        controller: confirmarClaveController,
+                        obscureText: !provider.verClave,
+                        decoration: const InputDecoration(
+                          labelText: 'Confirmar contraseña',
+                          prefixIcon: Icon(Icons.lock_outline),
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Confirma tu contraseña';
+                          }
+
+                          if (value != claveController.text) {
+                            return 'Las contraseñas no coinciden';
+                          }
+
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 24),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed:
+                              provider.cargando
+                                  ? null
+                                  : iniciarSesion,
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 16,
+                            ),
+                            backgroundColor: Colors.indigo,
+                            foregroundColor: Colors.white,
+                          ),
+                          child:
+                              provider.cargando
+                                  ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                  : const Text(
+                                    'Entrar',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                validator: (value) {
-                  if (value == null || value.length < 6) {
-                    return 'Mínimo 6 caracteres';
-                  }
-
-                  return null;
-                },
               ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed:
-                    provider.cargando
-                    ? null
-                    : iniciarSesion,
-                child: provider.cargando
-                    ? const CircularProgressIndicator()
-                    : const Text('Entrar'),
-              ),
-            ],
+            ),
           ),
         ),
       ),
