@@ -18,6 +18,28 @@ class _LoginScreenState extends State<LoginScreen> {
   final claveController = TextEditingController();
   final confirmarClaveController = TextEditingController();
 
+  bool camposLlenos = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    correoController.addListener(revisarCampos);
+    claveController.addListener(revisarCampos);
+  }
+
+  void revisarCampos() {
+    final completos =
+        correoController.text.trim().isNotEmpty &&
+        claveController.text.isNotEmpty;
+
+    if (camposLlenos != completos) {
+      setState(() {
+        camposLlenos = completos;
+      });
+    }
+  }
+
   Future<void> iniciarSesion() async {
     if (!formKey.currentState!.validate()) {
       return;
@@ -51,6 +73,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    correoController.removeListener(revisarCampos);
+    claveController.removeListener(revisarCampos);
+
     correoController.dispose();
     claveController.dispose();
     confirmarClaveController.dispose();
@@ -192,33 +217,33 @@ class _LoginScreenState extends State<LoginScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed:
-                              provider.cargando
-                                  ? null
-                                  : iniciarSesion,
+                          onPressed: camposLlenos && !provider.cargando
+                              ? iniciarSesion
+                              : null,
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
                               vertical: 16,
                             ),
                             backgroundColor: Colors.indigo,
                             foregroundColor: Colors.white,
+                            disabledBackgroundColor: Colors.grey.shade400,
+                            disabledForegroundColor: Colors.white70,
                           ),
-                          child:
-                              provider.cargando
-                                  ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                  : const Text(
-                                    'Entrar',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                    ),
+                          child: provider.cargando
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
                                   ),
+                                )
+                              : const Text(
+                                  'Entrar',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                  ),
+                                ),
                         ),
                       ),
                     ],
