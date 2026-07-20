@@ -40,6 +40,15 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  bool correoUddValido(String correo) {
+    final expresionRegular = RegExp(
+      r'^[a-zA-Z0-9._%+-]+@udd\.cl$',
+      caseSensitive: false,
+    );
+
+    return expresionRegular.hasMatch(correo);
+  }
+
   Future<void> iniciarSesion() async {
     if (!formKey.currentState!.validate()) {
       return;
@@ -129,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 8),
 
                       const Text(
-                        'Ingresa tus datos para continuar',
+                        'Ingresa con tu correo institucional UDD',
                         style: TextStyle(
                           color: Colors.grey,
                         ),
@@ -140,17 +149,20 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: correoController,
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
-                          labelText: 'Correo',
+                          labelText: 'Correo UDD',
+                          hintText: 'nombre.apellido@udd.cl',
                           prefixIcon: Icon(Icons.email),
                           border: OutlineInputBorder(),
                         ),
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
+                          final correo = value?.trim() ?? '';
+
+                          if (correo.isEmpty) {
                             return 'Ingresa tu correo';
                           }
 
-                          if (!value.contains('@')) {
-                            return 'Correo inválido';
+                          if (!correoUddValido(correo)) {
+                            return 'Debes usar un correo válido terminado en @udd.cl';
                           }
 
                           return null;
